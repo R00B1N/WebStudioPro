@@ -48,7 +48,7 @@ export class AudioTrack extends Track {
   async startRecording() {
     if (this.recording) return
     if (!this.workletReady) {
-      await this.context.audioWorklet.addModule("/worklets/recorder-processor.js")
+      await this.context.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/recorder-processor.js`)
       this.workletReady = true
     }
     this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true })

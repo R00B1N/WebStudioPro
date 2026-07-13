@@ -27,7 +27,9 @@ let mainThreadPromise: Promise<typeof JSSynthNamespace> | null = null
 // so libfluidsynth itself is not loaded here.
 export function loadJSSynthMainThread(): Promise<typeof JSSynthNamespace> {
   if (!mainThreadPromise) {
-    mainThreadPromise = loadScript("/vendor/js-synthesizer/js-synthesizer.min.js").then(() => window.JSSynth)
+    mainThreadPromise = loadScript(
+      `${import.meta.env.BASE_URL}vendor/js-synthesizer/js-synthesizer.min.js`
+    ).then(() => window.JSSynth)
   }
   return mainThreadPromise
 }
@@ -39,10 +41,11 @@ const workletReadyByContext = new WeakMap<AudioContext, Promise<void>>()
 export function ensureAudioWorkletReady(context: AudioContext): Promise<void> {
   let promise = workletReadyByContext.get(context)
   if (!promise) {
+    const base = import.meta.env.BASE_URL
     promise = context.audioWorklet
-      .addModule("/vendor/js-synthesizer/libfluidsynth-2.4.6.js")
-      .then(() => context.audioWorklet.addModule("/vendor/js-synthesizer/js-synthesizer.worklet.min.js"))
-      .then(() => context.audioWorklet.addModule("/worklets/synth-extensions.js"))
+      .addModule(`${base}vendor/js-synthesizer/libfluidsynth-2.4.6.js`)
+      .then(() => context.audioWorklet.addModule(`${base}vendor/js-synthesizer/js-synthesizer.worklet.min.js`))
+      .then(() => context.audioWorklet.addModule(`${base}worklets/synth-extensions.js`))
     workletReadyByContext.set(context, promise)
   }
   return promise
