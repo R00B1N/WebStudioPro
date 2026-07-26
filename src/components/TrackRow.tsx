@@ -304,6 +304,30 @@ export function TrackRow({
                   />
                 </div>
               </div>
+              <div className="flex w-28 flex-col gap-1 border-l border-border pl-3">
+                <span className="text-[10px] text-muted-foreground">Canal MIDI</span>
+                <Select
+                  value={track.midiChannel == null ? "omni" : String(track.midiChannel)}
+                  onValueChange={(v) => {
+                    track.setMidiChannel(v === "omni" ? null : Number(v))
+                    refresh()
+                  }}
+                >
+                  <SelectTrigger size="sm" className="w-full">
+                    <SelectValue>
+                      {track.midiChannel == null ? "Omni" : `Canal ${track.midiChannel + 1}`}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="omni">Omni (todos)</SelectItem>
+                    {Array.from({ length: 16 }, (_, i) => (
+                      <SelectItem key={i} value={String(i)}>
+                        Canal {i + 1}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="flex items-center gap-1 border-l border-border pl-3">
                 <IconButton
                   label={track.midiEnabled ? "Recibe teclado/MIDI" : "No recibe teclado/MIDI"}

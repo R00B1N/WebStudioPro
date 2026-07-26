@@ -43,6 +43,7 @@ interface SessionTrackData {
   armed?: boolean
   hasAudio?: boolean
   midiEnabled?: boolean
+  midiChannel?: number | null
   reverbLevel?: number
   attackSeconds?: number
   releaseSeconds?: number
@@ -298,6 +299,7 @@ export class AudioEngine {
       instrumentCopy.muted = source.muted
       instrumentCopy.soloed = source.soloed
       instrumentCopy.midiEnabled = source.midiEnabled
+      instrumentCopy.midiChannel = source.midiChannel
       this.copyFx(source, instrumentCopy)
       instrumentCopy.connectOutputTo(this.master)
       if (source.soundFontName) {
@@ -513,6 +515,7 @@ export class AudioEngine {
           return {
             ...base,
             midiEnabled: t.midiEnabled,
+            midiChannel: t.midiChannel,
             reverbLevel: t.reverbLevel,
             attackSeconds: t.attackSeconds,
             releaseSeconds: t.releaseSeconds,
@@ -566,6 +569,7 @@ export class AudioEngine {
         track.muted = t.muted
         track.soloed = t.soloed
         track.midiEnabled = t.midiEnabled ?? true
+        track.midiChannel = t.midiChannel ?? null
         this.applyFx(t, track)
         track.connectOutputTo(this.master)
         this.tracks = [...this.tracks, track]

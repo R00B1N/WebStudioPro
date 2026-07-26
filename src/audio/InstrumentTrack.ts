@@ -23,6 +23,16 @@ export class InstrumentTrack extends Track {
   attackSeconds = 0.001
   releaseSeconds = 0.05
 
+  // Which incoming MIDI channel (0-15) this track responds to, or null for
+  // "omni" (any channel). Regardless of the incoming channel, notes are
+  // always rendered on the synth's own channel 0 internally — this track's
+  // SoundFont/preset/reverb/envelope are only ever assigned to channel 0
+  // (see loadSoundFontFromArrayBuffer/selectPreset/setReverbLevel below), so
+  // a keyboard transmitting on a non-zero channel (common on some Android
+  // MIDI setups) would otherwise trigger notes on a channel with no preset
+  // assigned and stay silent.
+  midiChannel: number | null = null
+
   frozen = false
   private frozenNotes = new Set<number>()
 
@@ -85,24 +95,29 @@ export class InstrumentTrack extends Track {
     this.currentPresetIndex = index
   }
 
+  setMidiChannel(channel: number | null) {
+    this.midiChannel = channel
+  }
+
   handleRawMidi(status: number, channel: number, d1: number, d2: number) {
     if (!this.synth) return
+    if (this.midiChannel != null && channel !== this.midiChannel) return
     switch (status) {
       case 0x90:
-        if (d2 === 0) this.sendNoteOff(channel, d1)
-        else this.synth.midiNoteOn(channel, d1, d2)
+        if (d2 === 0) this.sendNoteOff(0, d1)
+        else this.synth.midiNoteOn(0, d1, d2)
         break
       case 0x80:
-        this.sendNoteOff(channel, d1)
+        this.sendNoteOff(0, d1)
         break
       case 0xb0:
-        this.synth.midiControl(channel, d1, d2)
+        this.synth.midiControl(0, d1, d2)
         break
       case 0xc0:
-        if (this.sfontId != null) this.synth.midiProgramSelect(channel, this.sfontId, 0, d1)
+        if (this.sfontId != null) this.synth.midiProgramSelect(0, this.sfontId, 0, d1)
         break
       case 0xe0:
-        this.synth.midiPitchBend(channel, (d2 << 7) | d1)
+        this.synth.midiPitchBend(0, (d2 << 7) | d1)
         break
     }
   }
